@@ -113,7 +113,7 @@ jobs:
 
     steps:
     - name: Check out source code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
@@ -540,7 +540,7 @@ jobs:
         echo "WORKSPACE=${WORKSPACE}" >> $GITHUB_ENV
 
     - name: Check out source code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Check out submodules
       run: |
@@ -863,7 +863,7 @@ jobs:
         echo "WORKSPACE=${WORKSPACE}" >> $GITHUB_ENV
 
     - name: Check out source code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Check out submodules
       run: |
@@ -1050,7 +1050,7 @@ jobs:
         echo "WORKSPACE=${WORKSPACE}" >> $GITHUB_ENV
 
     - name: Check out source code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Check out submodules
       run: |
@@ -1282,7 +1282,7 @@ jobs:
         echo "TAR=gtar" >> $GITHUB_ENV
 
     - name: Check out source code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Build CMake package
       run: |
@@ -1346,7 +1346,7 @@ jobs:
         echo "TAR=gtar" >> $GITHUB_ENV
 
     - name: Check out source code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         path: repository
 
