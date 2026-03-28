@@ -127,6 +127,7 @@ jobs:
       with:
         name: version
         path: version
+        archive: false
 
     - name: Generate matrix
       id: generate-matrix
