@@ -993,6 +993,10 @@ jobs:
         WORKSPACE="${RUNNER_TEMP}/workspace"
         mkdir -p ${WORKSPACE}
 
+        # Install common dependencies
+        sudo apt-get update
+        sudo apt-get install -y lz4 zstd
+
         # Install dependencies for cross compilation
         if [ "${{ matrix.host.name }}" == "windows-x86_64" ]; then
           # Make MinGW-w64 win32 cross toolchain available in PATH
@@ -1096,8 +1100,6 @@ jobs:
       run: |
         POKY_BASE=${GITHUB_WORKSPACE}/meta-zephyr-sdk
         export META_DOWNLOADS="${POKY_DOWNLOADS}"
-        sudo apt-get update
-        sudo apt-get install -y lz4 zstd
 
         # Create and activate Python 3.12 virtual environment
         #
