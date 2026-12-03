@@ -1728,6 +1728,29 @@ jobs:
 
         popd
 
+    - name: Check RISC-V Espressif vendor extensions
+      if: >-
+        matrix.toolchain == 'gnu' && matrix.subset == 1 &&
+        contains(needs.setup.outputs.targets, 'riscv64-zephyr-elf')
+      run: |
+        TOOLCHAIN=${GITHUB_WORKSPACE}/tools/${BUNDLE_DIR}/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf
+        mkdir -p xesp-check
+        cd xesp-check
+
+        printf '\tesp.zero.xacc\n\tesp.lp.setup 0, a0, 1f\n\tnop\n1:\tnop\n' > xesp.S
+
+        # xespv 2.1 and 2.2 encode esp.zero.xacc differently
+        for check in 2p1:0000005b 2p2:0000001b; do
+          VERSION=${check%%:*}
+          WORD=${check##*:}
+          ${TOOLCHAIN}-gcc -march=rv32imafc_zicsr_zifencei_xesploop_xespv${VERSION} \
+            -mabi=ilp32f -c xesp.S -o xesp_${VERSION}.o
+          ${TOOLCHAIN}-objdump -d xesp_${VERSION}.o > xesp_${VERSION}.lst
+          cat xesp_${VERSION}.lst
+          grep -E "${WORD}[[:space:]]+esp\.zero\.xacc" xesp_${VERSION}.lst
+          grep -q "esp\.lp\.setup" xesp_${VERSION}.lst
+        done
+
     - name: Install west
       run: |
         # Activate Python virtual environment
