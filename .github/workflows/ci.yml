@@ -1367,31 +1367,31 @@ jobs:
         path: repository
 
     - name: Download version file
-      uses: actions/download-artifact@v8
+      uses: stephanosio/download-artifact@v8.0.2_fix-419
       with:
         pattern: version
         path: artifacts
 
     - name: Download CMake artifacts
-      uses: actions/download-artifact@v8
+      uses: stephanosio/download-artifact@v8.0.2_fix-419
       with:
         pattern: cmake_${{ matrix.host.name }}
         path: artifacts
 
     - name: Download host tools artifacts
-      uses: actions/download-artifact@v8
+      uses: stephanosio/download-artifact@v8.0.2_fix-419
       with:
         pattern: hosttools_${{ matrix.host.name }}
         path: artifacts
 
     - name: Download GNU toolchain artifacts
-      uses: actions/download-artifact@v8
+      uses: stephanosio/download-artifact@v8.0.2_fix-419
       with:
         pattern: toolchain_gnu_${{ matrix.host.name }}_*
         path: artifacts
 
     - name: Download LLVM toolchain artifacts
-      uses: actions/download-artifact@v8
+      uses: stephanosio/download-artifact@v8.0.2_fix-419
       with:
         pattern: toolchain_llvm_${{ matrix.host.name }}
         path: artifacts
