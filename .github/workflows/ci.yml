@@ -483,6 +483,11 @@ jobs:
     #     echo "GITHUB_SHA: ${GITHUB_SHA}"
     #     echo "GITHUB_REF: ${GITHUB_REF}"
 
+    - name: Configure Git credentials
+      run: |
+        git config --global \
+          url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+
     - name: Set up build environment (Linux)
       if: ${{ runner.os == 'Linux' }}
       run: |
@@ -823,6 +828,11 @@ jobs:
         host: ${{ fromJSON(needs.setup.outputs.hosts) }}
 
     steps:
+    - name: Configure Git credentials
+      run: |
+        git config --global \
+          url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+
     - name: Set up build environment (Linux)
       if: ${{ runner.os == 'Linux' }}
       run: |
@@ -981,6 +991,11 @@ jobs:
         #        Actions runner is implemented. Remove this workaround when
         #        GitHub comes up with a fundamental fix for this problem.
         git config --global --add safe.directory '*'
+
+    - name: Configure Git credentials
+      run: |
+        git config --global \
+          url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
 
     - name: Set up build environment (Linux)
       if: ${{ runner.os == 'Linux' }}
@@ -1562,6 +1577,11 @@ jobs:
       SUBSET_COUNT: 3
 
     steps:
+    - name: Configure Git credentials
+      run: |
+        git config --global \
+          url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+
     - name: Set up Python
       uses: actions/setup-python@v7
       with:

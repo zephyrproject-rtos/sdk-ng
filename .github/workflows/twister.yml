@@ -163,6 +163,11 @@ jobs:
         echo "ZEPHYR_RUNNER_CLOUD_NODE = ${ZEPHYR_RUNNER_CLOUD_NODE}"
         echo "ZEPHYR_RUNNER_CLOUD_POD = ${ZEPHYR_RUNNER_CLOUD_POD}"
 
+    - name: Configure Git credentials
+      run: |
+        git config --global \
+          url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+
     - name: Set up Python
       uses: actions/setup-python@v7
       with:
