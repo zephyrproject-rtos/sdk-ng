@@ -25,6 +25,10 @@ config.substitutions.append((
     "-lcrt0-semihost -lsemihost -T picolibcpp.ld",
 ))
 config.substitutions.append((
+    "%cov_args",
+    "-fprofile-instr-generate -fcoverage-mapping",
+))
+config.substitutions.append((
     "%run_qemu",
     os.path.join(
         config.test_source_root, "..", "test-support", "lit-exec-qemu.py"
@@ -33,3 +37,4 @@ config.substitutions.append((
 
 if config.have_eld:
     config.available_features.add("eld")
+llvm_config.with_environment("PATH", config.llvm_tools_dir, append_path=True)
