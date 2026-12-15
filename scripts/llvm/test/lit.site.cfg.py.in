@@ -6,6 +6,7 @@ config.llvm_tools_dir = lit_config.substitute("@LLVM_BINARY_DIR@/bin")
 config.llvm_libs_dir = lit_config.substitute("@LLVM_BINARY_DIR@/lib")
 config.lit_tools_dir = "@LLVM_LIT_TOOLS_DIR@"
 config.enable_backtrace = @ENABLE_BACKTRACES@
+config.have_eld = @LLVM_TOOLCHAIN_ELD@
 config.errc_messages = "@LLVM_LIT_ERRC_MESSAGES@"
 config.host_triple = "@LLVM_HOST_TRIPLE@"
 config.target_triple = "@LLVM_DEFAULT_TARGET_TRIPLE@"

@@ -3,6 +3,7 @@ if(LLVM_ENABLE_BACKTRACES)
 endif()
 llvm_canonicalize_cmake_booleans(
   ENABLE_BACKTRACES
+  LLVM_TOOLCHAIN_ELD
 )
 
 configure_lit_site_cfg(

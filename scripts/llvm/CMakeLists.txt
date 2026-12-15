@@ -191,10 +191,21 @@ installed by the install-llvm-toolchain target"
 )
 set(LLVM_ENABLE_PROJECTS clang;lld CACHE STRING "")
 # ELD is built as an external LLVM project (ld.eld and its LW library).
-option(LLVM_TOOLCHAIN_ELD "Build the ELD linker as an external LLVM project" ON)
+# The ELD 23.x release branch does not support macOS hosts, and crashes on
+# every link when built for Windows with MinGW-w64.
+if(CMAKE_HOST_APPLE OR LLVM_TOOLCHAIN_CROSS_BUILD_MINGW)
+    set(eld_default OFF)
+else()
+    set(eld_default ON)
+endif()
+option(LLVM_TOOLCHAIN_ELD "Build the ELD linker as an external LLVM project" ${eld_default})
 if(LLVM_TOOLCHAIN_ELD)
     set(LLVM_EXTERNAL_PROJECTS eld CACHE STRING "")
     set(LLVM_EXTERNAL_ELD_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../eld" CACHE PATH "")
+    # Zephyr provides its own linker scripts, and neither of these is installed
+    # to a location that suits the SDK.
+    set(ELD_INSTALL_LINKER_SCRIPT_TEMPLATES OFF CACHE BOOL "")
+    set(ELD_INSTALL_YAML_MAP_PARSER OFF CACHE BOOL "")
     list(APPEND LLVM_DISTRIBUTION_COMPONENTS ld.eld)
 endif()
 set(LLVM_TARGETS_TO_BUILD AArch64;ARM;RISCV CACHE STRING "")
@@ -2187,6 +2198,9 @@ if(LLVM_TOOLCHAIN_CROSS_BUILD_MINGW)
         "\n - MinGW runtime DLLs: third-party-licenses/COPYING.MinGW-w64-runtime.txt, third-party-licenses/COPYING3.GCC, third-party-licenses/COPYING.RUNTIME"
     )
 endif()
+if(LLVM_TOOLCHAIN_ELD)
+    set(eld_license "\n - ELD: third-party-licenses/ELD-LICENSE.txt")
+endif()
 configure_file(cmake/THIRD-PARTY-LICENSES.txt.in THIRD-PARTY-LICENSES.txt)
 
 if(NOT LLVM_TOOLCHAIN_LIBRARY_OVERLAY_INSTALL)
@@ -2218,6 +2232,11 @@ set(third_party_license_files
     ${LLVMPROJECT_SOURCE_DIR}/libcxxabi/LICENSE.TXT     LIBCXXABI-LICENSE.txt
     ${LLVMPROJECT_SOURCE_DIR}/libunwind/LICENSE.TXT     LIBUNWIND-LICENSE.txt
 )
+if(LLVM_TOOLCHAIN_ELD)
+    list(APPEND third_party_license_files
+        ${LLVM_EXTERNAL_ELD_SOURCE_DIR}/LICENSE             ELD-LICENSE.txt
+    )
+endif()
 if(LLVM_TOOLCHAIN_C_LIBRARY STREQUAL picolibc)
     list(APPEND third_party_license_files
         ${PICOLIBC_SOURCE_DIR}/COPYING.picolibc         COPYING.picolibc
@@ -2345,6 +2364,14 @@ if(LLVM_TOOLCHAIN_CROSS_BUILD_MINGW)
     string(REPLACE ";" "," LLVM_ENABLE_PROJECTS_comma "${LLVM_ENABLE_PROJECTS}")
     string(REPLACE ";" "," LLVM_DISTRIBUTION_COMPONENTS_comma "${LLVM_DISTRIBUTION_COMPONENTS}")
     string(REPLACE ";" "," LLVM_TARGETS_TO_BUILD_comma "${LLVM_TARGETS_TO_BUILD}")
+    if(LLVM_TOOLCHAIN_ELD)
+        set(mingw_eld_cmake_args
+            -DLLVM_EXTERNAL_PROJECTS=${LLVM_EXTERNAL_PROJECTS}
+            -DLLVM_EXTERNAL_ELD_SOURCE_DIR=${LLVM_EXTERNAL_ELD_SOURCE_DIR}
+            -DELD_INSTALL_LINKER_SCRIPT_TEMPLATES=${ELD_INSTALL_LINKER_SCRIPT_TEMPLATES}
+            -DELD_INSTALL_YAML_MAP_PARSER=${ELD_INSTALL_YAML_MAP_PARSER}
+        )
+    endif()
     ExternalProject_Add(
         mingw-llvm
         SOURCE_DIR ${LLVMPROJECT_SOURCE_DIR}/llvm
@@ -2372,6 +2399,7 @@ if(LLVM_TOOLCHAIN_CROSS_BUILD_MINGW)
         -DLLVM_DEFAULT_TARGET_TRIPLE=${LLVM_DEFAULT_TARGET_TRIPLE}
         -DCLANG_DEFAULT_LINKER=${CLANG_DEFAULT_LINKER}
         -DLLVM_APPEND_VC_REV=${LLVM_APPEND_VC_REV}
+        ${mingw_eld_cmake_args}
         BUILD_COMMAND "" # Let the install command build whatever it needs
         INSTALL_COMMAND "${CMAKE_COMMAND}" --build <BINARY_DIR> --target install-distribution
         USES_TERMINAL_CONFIGURE TRUE

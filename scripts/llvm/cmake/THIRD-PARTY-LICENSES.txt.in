@@ -2,7 +2,7 @@ This product embeds and uses the following pieces of software which have
 additional or alternate licenses:
  - LLVM: third-party-licenses/LLVM-LICENSE.txt
  - Clang: third-party-licenses/CLANG-LICENSE.txt
- - lld: third-party-licenses/LLD-LICENSE.txt
+ - lld: third-party-licenses/LLD-LICENSE.txt${eld_license}
  - compiler-rt: third-party-licenses/COMPILER-RT-LICENSE.txt
  - libc++: third-party-licenses/LIBCXX-LICENSE.txt
  - libc++abi: third-party-licenses/LIBCXXABI-LICENSE.txt

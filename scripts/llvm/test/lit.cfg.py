@@ -24,3 +24,12 @@ config.substitutions.append((
     "-fno-exceptions -fno-rtti -nostartfiles "
     "-lcrt0-semihost -lsemihost -T picolibcpp.ld",
 ))
+config.substitutions.append((
+    "%run_qemu",
+    os.path.join(
+        config.test_source_root, "..", "test-support", "lit-exec-qemu.py"
+    ),
+))
+
+if config.have_eld:
+    config.available_features.add("eld")
