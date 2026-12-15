@@ -147,6 +147,7 @@ if [ "${BUILD_HOST}" == "windows-x86_64" ]; then
     /opt/mingw-w64-win32/x86_64-w64-mingw32/bin/libintl-8.dll \
     /opt/mingw-w64-win32/x86_64-w64-mingw32/bin/libjpeg-8.dll \
     /opt/mingw-w64-win32/x86_64-w64-mingw32/bin/libpixman-1-0.dll \
+    /opt/mingw-w64-win32/x86_64-w64-mingw32/lib/libgcc_s_seh-1.dll \
     "
 
   for l in ${QEMU_WIN_LIBS}; do
