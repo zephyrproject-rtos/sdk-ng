@@ -212,6 +212,9 @@ if(NOT CMAKE_C_COMPILER_LAUNCHER AND NOT CMAKE_CXX_COMPILER_LAUNCHER)
     if(CCACHE_EXECUTABLE)
         set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_EXECUTABLE}" CACHE FILEPATH "" FORCE)
         set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_EXECUTABLE}" CACHE FILEPATH "" FORCE)
+        # ccache can return stale objects when GCC precompiled headers are in
+        # use, so do not use precompiled headers together with it.
+        set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON CACHE BOOL "")
     endif()
 endif()
 
@@ -484,6 +487,7 @@ if(LIBS_DEPEND_ON_TOOLS)
 endif()
 
 set(picolibc_specific_runtimes_options
+    -DRUNTIMES_USE_LIBC=picolibc
     -DLIBCXXABI_ENABLE_THREADS=OFF
     -DLIBCXX_TEST_CONFIG=${CMAKE_CURRENT_SOURCE_DIR}/test-support/llvm-libc++-picolibc.cfg.in
     -DLIBCXXABI_TEST_CONFIG=${CMAKE_CURRENT_SOURCE_DIR}/test-support/llvm-libc++abi-picolibc.cfg.in
@@ -496,6 +500,7 @@ set(picolibc_specific_runtimes_options
 )
 
 set(newlib_specific_runtimes_options
+    -DRUNTIMES_USE_LIBC=newlib
     -DLIBCXXABI_ENABLE_THREADS=OFF
     -DLIBCXX_ENABLE_THREADS=OFF
     -DLIBCXX_ENABLE_MONOTONIC_CLOCK=OFF
@@ -972,7 +977,9 @@ Hard-float library with target triple \"${target_triple}\" must end \"-eabihf\""
 
     get_runtimes_flags("${directory}" "${flags}")
 
-    set(compiler_rt_test_flags "${runtimes_flags} -fno-exceptions -fno-rtti -lcrt0-semihost -lsemihost -T picolibcpp.ld")
+    # -nostartfiles stops clang from linking the default crt0.o, which would
+    # take precedence over crt0-semihost and never exit the emulator.
+    set(compiler_rt_test_flags "${runtimes_flags} -fno-exceptions -fno-rtti -nostartfiles -lcrt0-semihost -lsemihost -T picolibcpp.ld")
     if(variant STREQUAL "armv6m_soft_nofp")
         set(compiler_rt_test_flags "${compiler_rt_test_flags} -fomit-frame-pointer")
     endif()
@@ -1093,7 +1100,6 @@ function(
         -DLIBCXXABI_ENABLE_ASSERTIONS=OFF
         -DLIBCXXABI_ENABLE_SHARED=OFF
         -DLIBCXXABI_ENABLE_STATIC=ON
-        -DLIBCXXABI_LIBCXX_INCLUDES="${LLVM_BINARY_DIR}/${directory}/include/c++/v1"
         -DLIBCXXABI_USE_COMPILER_RT=ON
         -DLIBCXXABI_USE_LLVM_UNWINDER=ON
         -DLIBCXXABI_TEST_PARAMS=executor=${test_executor}
@@ -1798,7 +1804,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv32im_zicsr_zifencei_zba_zbb_zbc_zbs_ilp32
     COMPILE_FLAGS "-march=rv32im_zicsr_zifencei_zba_zbb_zbc_zbs -mabi=ilp32"
-    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32i2p1_m2p0_zicsr2p0_zifencei2p0_zmmul1p0_zba1p0_zbb1p0_zbc1p0_zbs1p0 -mabi=ilp32"
+    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32i2p1_m2p0_b1p0_zicsr2p0_zifencei2p0_zmmul1p0_zba1p0_zbb1p0_zbc1p0_zbkc1p0_zbs1p0 -mabi=ilp32"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv32"
@@ -1814,7 +1820,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv32imac_zicsr_zifencei_ilp32
     COMPILE_FLAGS "-march=rv32imac_zicsr_zifencei -mabi=ilp32"
-    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32i2p1_m2p0_a2p1_c2p0_zicsr2p0_zifencei2p0_zmmul1p0 -mabi=ilp32"
+    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32i2p1_m2p0_a2p1_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0 -mabi=ilp32"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv32"
@@ -1830,7 +1836,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv32imafc_zicsr_zifencei_ilp32f
     COMPILE_FLAGS "-march=rv32imafc_zicsr_zifencei -mabi=ilp32f"
-    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32i2p1_m2p0_a2p1_f2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0 -mabi=ilp32f"
+    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32i2p1_m2p0_a2p1_f2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zcf1p0 -mabi=ilp32f"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv32"
@@ -1846,7 +1852,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv32imfc_zicsr_zifencei_ilp32f
     COMPILE_FLAGS "-march=rv32imfc_zicsr_zifencei -mabi=ilp32f"
-    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32i2p1_m2p0_f2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0 -mabi=ilp32f"
+    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32i2p1_m2p0_f2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zca1p0_zcf1p0 -mabi=ilp32f"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv32"
@@ -1862,7 +1868,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv32imafd_zicsr_zifencei_ilp32d
     COMPILE_FLAGS "-march=rv32imafd_zicsr_zifencei -mabi=ilp32d"
-    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32i2p1_m2p0_a2p1_f2p2_d2p2_zicsr2p0_zifencei2p0_zmmul1p0 -mabi=ilp32d"
+    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32i2p1_m2p0_a2p1_f2p2_d2p2_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0 -mabi=ilp32d"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv32"
@@ -1927,7 +1933,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv32emc_zicsr_zifencei_ilp32e
     COMPILE_FLAGS "-march=rv32emc_zicsr_zifencei -mabi=ilp32e"
-    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32e2p0_m2p0_c2p0_zicsr2p0_zifencei2p0_zmmul1p0 -mabi=ilp32e"
+    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32e2p0_m2p0_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zca1p0 -mabi=ilp32e"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv32"
@@ -1943,7 +1949,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv32emc_zicsr_zifencei_zba_zbb_zbc_zbs_ilp32e
     COMPILE_FLAGS "-march=rv32emc_zicsr_zifencei_zba_zbb_zbc_zbs -mabi=ilp32e"
-    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32e2p0_m2p0_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zba1p0_zbb1p0_zbc1p0_zbs1p0 -mabi=ilp32e"
+    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32e2p0_m2p0_c2p0_b1p0_zicsr2p0_zifencei2p0_zmmul1p0_zca1p0_zba1p0_zbb1p0_zbc1p0_zbkc1p0_zbs1p0 -mabi=ilp32e"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv32"
@@ -1959,7 +1965,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv32emc_zicsr_ilp32e
     COMPILE_FLAGS "-march=rv32emc_zicsr -mabi=ilp32e"
-    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32e2p0_m2p0_c2p0_zicsr2p0_zmmul1p0 -mabi=ilp32e"
+    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32e2p0_m2p0_c2p0_zicsr2p0_zmmul1p0_zca1p0 -mabi=ilp32e"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv32"
@@ -1975,7 +1981,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv32emc_zicsr_zba_zbb_zbc_zbs_ilp32e
     COMPILE_FLAGS "-march=rv32emc_zicsr_zba_zbb_zbc_zbs -mabi=ilp32e"
-    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32e2p0_m2p0_c2p0_zicsr2p0_zmmul1p0_zba1p0_zbb1p0_zbc1p0_zbs1p0 -mabi=ilp32e"
+    MULTILIB_FLAGS "--target=riscv32-unknown-none-elf -march=rv32e2p0_m2p0_c2p0_b1p0_zicsr2p0_zmmul1p0_zca1p0_zba1p0_zbb1p0_zbc1p0_zbkc1p0_zbs1p0 -mabi=ilp32e"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv32"
@@ -2024,7 +2030,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv64im_zicsr_zifencei_zba_zbb_zbc_zbs_lp64
     COMPILE_FLAGS "-march=rv64im_zicsr_zifencei_zba_zbb_zbc_zbs -mabi=lp64 -mcmodel=medany"
-    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_zicsr2p0_zifencei2p0_zmmul1p0_zba1p0_zbb1p0_zbc1p0_zbs1p0 -mabi=lp64"
+    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_b1p0_zicsr2p0_zifencei2p0_zmmul1p0_zba1p0_zbb1p0_zbc1p0_zbkc1p0_zbs1p0 -mabi=lp64"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv64"
@@ -2040,7 +2046,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv64imac_zicsr_zifencei_lp64
     COMPILE_FLAGS "-march=rv64imac_zicsr_zifencei -mabi=lp64 -mcmodel=medany"
-    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_a2p1_c2p0_zicsr2p0_zifencei2p0_zmmul1p0 -mabi=lp64"
+    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_a2p1_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0 -mabi=lp64"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv64"
@@ -2056,7 +2062,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv64imac_zicsr_zifencei_zba_zbb_zbc_zbs_lp64
     COMPILE_FLAGS "-march=rv64imac_zicsr_zifencei_zba_zbb_zbc_zbs -mabi=lp64 -mcmodel=medany"
-    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_a2p1_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zba1p0_zbb1p0_zbc1p0_zbs1p0 -mabi=lp64"
+    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_a2p1_c2p0_b1p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zba1p0_zbb1p0_zbc1p0_zbkc1p0_zbs1p0 -mabi=lp64"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv64"
@@ -2072,7 +2078,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv64imafdc_zicsr_zifencei_lp64d
     COMPILE_FLAGS "-march=rv64imafdc_zicsr_zifencei -mabi=lp64d -mcmodel=medany"
-    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0 -mabi=lp64d"
+    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0_zca1p0_zcd1p0 -mabi=lp64d"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv64"
@@ -2088,7 +2094,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv64imafd_zicsr_zifencei_lp64d
     COMPILE_FLAGS "-march=rv64imafd_zicsr_zifencei -mabi=lp64d -mcmodel=medany"
-    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_a2p1_f2p2_d2p2_zicsr2p0_zifencei2p0_zmmul1p0 -mabi=lp64d"
+    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_a2p1_f2p2_d2p2_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0 -mabi=lp64d"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv64"
@@ -2104,7 +2110,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv64imfc_zicsr_zifencei_lp64f
     COMPILE_FLAGS "-march=rv64imfc_zicsr_zifencei -mabi=lp64f -mcmodel=medany"
-    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_f2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0 -mabi=lp64f"
+    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_f2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zca1p0 -mabi=lp64f"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv64"
@@ -2120,7 +2126,7 @@ add_library_variants_for_cpu(
 add_library_variants_for_cpu(
     rv64imfc_zicsr_zifencei_zba_zbb_zbc_zbs_lp64f
     COMPILE_FLAGS "-march=rv64imfc_zicsr_zifencei_zba_zbb_zbc_zbs -mabi=lp64f -mcmodel=medany"
-    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_f2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zba1p0_zbb1p0_zbc1p0_zbs1p0 -mabi=lp64f"
+    MULTILIB_FLAGS "--target=riscv64-unknown-none-elf -march=rv64i2p1_m2p0_f2p2_c2p0_b1p0_zicsr2p0_zifencei2p0_zmmul1p0_zca1p0_zba1p0_zbb1p0_zbc1p0_zbkc1p0_zbs1p0 -mabi=lp64f"
     PICOLIBC_BUILD_TYPE "release"
     QEMU_MACHINE "none"
     QEMU_CPU "rv64"

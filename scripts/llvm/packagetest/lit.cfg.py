@@ -11,7 +11,7 @@ from lit.llvm.subst import FindTool, ToolSubst
 # Configuration file for the 'lit' test runner.
 
 config.name = 'package'
-config.test_format = lit.formats.ShTest(not llvm_config.use_lit_shell)
+config.test_format = lit.formats.ShTest(execute_external=False)
 config.suffixes = ['.c', '.cpp', '.test']
 config.excludes = ['CMakeLists.txt', 'README.md']
 config.test_source_root = os.path.dirname(__file__)
