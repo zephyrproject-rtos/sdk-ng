@@ -54,7 +54,6 @@ QEMU_FLAGS=" \
   --disable-debug-info \
   --disable-dmg
   --disable-docs \
-  --disable-glusterfs \
   --disable-gnutls \
   --disable-gtk \
   --disable-guest-agent \
@@ -86,7 +85,13 @@ if [ "${BUILD_HOST}" == "windows-x86_64" ]; then
   BUILD_PREFIX="${BUILD_OUTPUT}/qemu"
 
   # Set MinGW-w64 cross toolchain prefix
-  QEMU_FLAGS+="--cross-prefix=x86_64-w64-mingw32-"
+  QEMU_FLAGS+="--cross-prefix=x86_64-w64-mingw32- "
+
+  # Disable stack protector because libssp initialises the stack guard from a
+  # constructor, which may run after QEMU has already started its RCU thread
+  # from another constructor. When that happens, the RCU thread is aborted due
+  # to the stack guard mismatch.
+  QEMU_FLAGS+="--disable-stack-protector "
 
   # Specify statically linked libraries. Only small runtime libraries are
   # statically linked for now to reduce the overall QEMU binary size.
