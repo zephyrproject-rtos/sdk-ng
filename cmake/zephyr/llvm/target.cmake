@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
+if(CONFIG_LLVM_USE_ELD)
+  set(LINKER eld)
+endif()
+
 if("${ARCH}" STREQUAL "arm")
   if(DEFINED CONFIG_ARMV8_M_MAINLINE)
     # ARMv8-M mainline is ARMv7-M with additional features from ARMv8-M.

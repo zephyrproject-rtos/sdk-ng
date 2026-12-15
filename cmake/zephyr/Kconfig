@@ -27,3 +27,23 @@ config PICOLIBC_DEFAULT
 choice COMPILER_OPTIMIZATIONS
 	default SPEED_OPTIMIZATIONS if ("$(TOOLCHAIN_VARIANT_COMPILER)" != "llvm") && CPP_EXCEPTIONS
 endchoice
+
+if "$(TOOLCHAIN_VARIANT_COMPILER)" = "llvm"
+
+choice LLVM_LINKER
+	prompt "LLVM Linker"
+	default LLVM_USE_LLD
+
+config LLVM_USE_LLD
+	bool "LLVM lld"
+	help
+	  Use the LLVM lld linker.
+
+config LLVM_USE_ELD
+	bool "ELD ld.eld"
+	help
+	  Use the ELD linker (ld.eld).
+
+endchoice
+
+endif
