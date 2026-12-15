@@ -24,3 +24,14 @@ config.substitutions.append((
     "-fno-exceptions -fno-rtti -nostartfiles "
     "-lcrt0-semihost -lsemihost -T picolibcpp.ld",
 ))
+config.substitutions.append((
+    "%cov_args",
+    "-fprofile-instr-generate -fcoverage-mapping",
+))
+config.substitutions.append((
+    "%run_qemu",
+    os.path.join(
+        config.test_source_root, "..", "test-support", "lit-exec-qemu.py"
+    ),
+))
+llvm_config.with_environment("PATH", config.llvm_tools_dir, append_path=True)
