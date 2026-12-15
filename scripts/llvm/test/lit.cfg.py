@@ -18,3 +18,9 @@ llvm_config.use_default_substitutions()
 llvm_config.use_clang()
 
 config.environment["CLANG_NO_DEFAULT_CONFIG"] = "1"
+
+config.substitutions.append((
+    "%link_args",
+    "-fno-exceptions -fno-rtti -nostartfiles "
+    "-lcrt0-semihost -lsemihost -T picolibcpp.ld",
+))
