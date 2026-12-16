@@ -1239,15 +1239,11 @@ function(add_library_variant target_arch)
         set(variant "${target_arch}")
     endif()
 
-    if(VARIANT_ENABLE_EXCEPTIONS)
-        set(VARIANT_MULTILIB_FLAGS "${VARIANT_MULTILIB_FLAGS} -fexceptions")
-    else()
+    if(NOT VARIANT_ENABLE_EXCEPTIONS)
         set(VARIANT_MULTILIB_FLAGS "${VARIANT_MULTILIB_FLAGS} -fno-exceptions")
     endif()
 
-    if(VARIANT_ENABLE_RTTI)
-        set(VARIANT_MULTILIB_FLAGS "${VARIANT_MULTILIB_FLAGS} -frtti")
-    else()
+    if(NOT VARIANT_ENABLE_RTTI)
         set(VARIANT_MULTILIB_FLAGS "${VARIANT_MULTILIB_FLAGS} -fno-rtti")
     endif()
 

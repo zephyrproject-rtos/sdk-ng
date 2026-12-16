@@ -1,8 +1,15 @@
 # RUN: %clang -print-multi-directory --target=armv7m-none-eabi -mfpu=none | FileCheck %s --check-prefix=NONE
 # RUN: %clang -print-multi-directory --target=armv7m-none-eabi -mfpu=none -mfloat-abi=softfp | FileCheck %s --check-prefix=NONE
 # RUN: %clang -print-multi-directory --target=armv7em-none-eabi -mfpu=none -mfloat-abi=softfp | FileCheck %s --check-prefix=NONE
+# Code that only uses one of exceptions and RTTI needs the library that has both.
+# RUN: %clang -print-multi-directory --target=armv7m-none-eabi -mfpu=none -fexceptions -fno-rtti | FileCheck %s --check-prefix=NONE
+# RUN: %clang -print-multi-directory --target=armv7m-none-eabi -mfpu=none -fno-exceptions -frtti | FileCheck %s --check-prefix=NONE
 # NONE: arm-none-eabi/armv7m_soft_nofp_exn_rtti{{$}}
 # NONE-EMPTY:
+
+# RUN: %clang -print-multi-directory --target=armv7m-none-eabi -mfpu=none -fno-exceptions -fno-rtti | FileCheck %s --check-prefix=NOEXN
+# NOEXN: arm-none-eabi/armv7m_soft_nofp{{$}}
+# NOEXN-EMPTY:
 
 # RUN: %clang -print-multi-directory --target=armv7m-none-eabi -mfpu=fpv4-sp-d16 -mfloat-abi=softfp | FileCheck --check-prefix=SOFT-FPV4 %s
 # RUN: %clang -print-multi-directory --target=armv7m-none-eabi -mfpu=fpv5-d16 -mfloat-abi=softfp | FileCheck --check-prefix=SOFT-FPV4 %s
