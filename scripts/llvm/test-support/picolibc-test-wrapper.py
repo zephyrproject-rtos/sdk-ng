@@ -36,7 +36,7 @@ def run(args):
         elif a == "--args":
             is_arg = True
         else:
-            arguments += a
+            arguments.append(a)
     return run_qemu(
         args.qemu_command,
         args.qemu_machine,

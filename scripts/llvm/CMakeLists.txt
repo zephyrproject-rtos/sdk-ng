@@ -587,12 +587,6 @@ function(
         set(enable_long_double_test true)
     endif()
 
-    if(build_type MATCHES "minsize")
-        set(newlib_nano_malloc "true")
-    else()
-        set(newlib_nano_malloc "false")
-    endif()
-
     ExternalProject_Add(
         picolibc_${variant}
         SOURCE_DIR ${PICOLIBC_SOURCE_DIR}
