@@ -1344,6 +1344,18 @@ function(add_library_variant target_arch)
     string(REPLACE " " ";" multilib_flags_list ${VARIANT_MULTILIB_FLAGS})
     foreach(flag ${multilib_flags_list})
         string(APPEND multilib_yaml_content "  - ${flag}\n")
+        if(flag MATCHES "^-march=rv")
+            # Select this variant for any -march that has all of its
+            # extensions, in canonical order, plus any others.
+            string(REPLACE "_" "(_[^_]+)*_" riscv_march_match "${flag}")
+            set(riscv_march_mapping "- Match: ${riscv_march_match}(_[^_]+)*\n")
+            string(APPEND riscv_march_mapping "  Flags:\n")
+            string(APPEND riscv_march_mapping "  - ${flag}\n")
+            string(FIND "${riscv_march_mappings}" "${riscv_march_mapping}" found)
+            if(found EQUAL -1)
+                string(APPEND riscv_march_mappings "${riscv_march_mapping}")
+            endif()
+        endif()
     endforeach()
     string(APPEND multilib_yaml_content "  Group: stdlibs\n")
 
@@ -1353,6 +1365,7 @@ function(add_library_variant target_arch)
         COMPONENT llvm-toolchain-libs
     )
     set(multilib_yaml_content "${multilib_yaml_content}" PARENT_SCOPE)
+    set(riscv_march_mappings "${riscv_march_mappings}" PARENT_SCOPE)
 endfunction()
 
 function(add_library_variants_for_cpu target_arch)
@@ -1410,9 +1423,11 @@ function(add_library_variants_for_cpu target_arch)
     endforeach()
 
     set(multilib_yaml_content "${multilib_yaml_content}" PARENT_SCOPE)
+    set(riscv_march_mappings "${riscv_march_mappings}" PARENT_SCOPE)
 endfunction()
 
 set(multilib_yaml_content "")
+set(riscv_march_mappings "")
 
 # Define which library variants to build and which flags to use.
 # For most variants, the "flash" memory is placed in address range, where
@@ -1769,6 +1784,9 @@ add_library_variants_for_cpu(
     STACK_SIZE 4K
 )
 # RISC-V multilibs
+#
+# A RISC-V -march selects every variant whose extensions it has, and the
+# last one listed wins, so list each variant after all of its subsets.
 ## RV32I
 add_library_variants_for_cpu(
     rv32i_zicsr_zifencei_ilp32
