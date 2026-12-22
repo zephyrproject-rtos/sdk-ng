@@ -488,6 +488,13 @@ jobs:
         git config --global \
           url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
 
+        # Use "store" credential helper on macOS because the runner does not
+        # have a valid keychain set up for the "osxkeychain" helper.
+        if [ "$RUNNER_OS" == "macOS" ]; then
+          git config --global --add credential.helper ""
+          git config --global --add credential.helper store
+        fi
+
     - name: Set up build environment (Linux)
       if: ${{ runner.os == 'Linux' }}
       run: |
@@ -833,6 +840,13 @@ jobs:
         git config --global \
           url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
 
+        # Use "store" credential helper on macOS because the runner does not
+        # have a valid keychain set up for the "osxkeychain" helper.
+        if [ "$RUNNER_OS" == "macOS" ]; then
+          git config --global --add credential.helper ""
+          git config --global --add credential.helper store
+        fi
+
     - name: Set up build environment (Linux)
       if: ${{ runner.os == 'Linux' }}
       run: |
@@ -996,6 +1010,13 @@ jobs:
       run: |
         git config --global \
           url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+
+        # Use "store" credential helper on macOS because the runner does not
+        # have a valid keychain set up for the "osxkeychain" helper.
+        if [ "$RUNNER_OS" == "macOS" ]; then
+          git config --global --add credential.helper ""
+          git config --global --add credential.helper store
+        fi
 
     - name: Set up build environment (Linux)
       if: ${{ runner.os == 'Linux' }}
@@ -1281,6 +1302,18 @@ jobs:
         host: ${{ fromJSON(needs.setup.outputs.hosts) }}
 
     steps:
+    - name: Configure Git credentials
+      run: |
+        git config --global \
+          url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+
+        # Use "store" credential helper on macOS because the runner does not
+        # have a valid keychain set up for the "osxkeychain" helper.
+        if [ "$RUNNER_OS" == "macOS" ]; then
+          git config --global --add credential.helper ""
+          git config --global --add credential.helper store
+        fi
+
     - name: Set up build environment (Linux)
       if: ${{ runner.os == 'Linux' }}
       run: |
@@ -1345,6 +1378,18 @@ jobs:
         host: ${{ fromJSON(needs.setup.outputs.hosts) }}
 
     steps:
+    - name: Configure Git credentials
+      run: |
+        git config --global \
+          url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+
+        # Use "store" credential helper on macOS because the runner does not
+        # have a valid keychain set up for the "osxkeychain" helper.
+        if [ "$RUNNER_OS" == "macOS" ]; then
+          git config --global --add credential.helper ""
+          git config --global --add credential.helper store
+        fi
+
     - name: Set up build environment (Linux)
       if: ${{ runner.os == 'Linux' }}
       run: |
@@ -1581,6 +1626,13 @@ jobs:
       run: |
         git config --global \
           url."https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/".insteadOf "https://github.com/"
+
+        # Use "store" credential helper on macOS because the runner does not
+        # have a valid keychain set up for the "osxkeychain" helper.
+        if [ "$RUNNER_OS" == "macOS" ]; then
+          git config --global --add credential.helper ""
+          git config --global --add credential.helper store
+        fi
 
     - name: Set up Python
       uses: actions/setup-python@v7
