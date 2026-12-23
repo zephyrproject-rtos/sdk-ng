@@ -21,9 +21,10 @@ elseif(${CMAKE_HOST_SYSTEM_NAME} STREQUAL Darwin)
   # directory.
   set(HOST_TOOLS_HOME ${ZEPHYR_SDK_INSTALL_DIR}/hosttools)
 
-  # Make executable symlinks under 'usr/bin' directory discoverable by the
-  # find_*() functions.
+  # Make executable symlinks under 'usr/bin' directory and standalone 'opt'
+  # component directories discoverable by the find_*() functions.
   list(APPEND CMAKE_PREFIX_PATH ${HOST_TOOLS_HOME}/usr)
+  list(APPEND CMAKE_PREFIX_PATH ${HOST_TOOLS_HOME}/opt/qemu-espressif)
 
   set_ifndef(QEMU_BIOS            ${HOST_TOOLS_HOME}/opt/qemu/share/qemu)
   set_ifndef(OPENOCD_DEFAULT_PATH ${HOST_TOOLS_HOME}/opt/openocd/share/openocd/scripts)
@@ -36,6 +37,7 @@ elseif(${CMAKE_HOST_SYSTEM_NAME} STREQUAL Windows)
   # discovery by the find_program() function.
   list(APPEND CMAKE_PREFIX_PATH ${HOST_TOOLS_HOME}/qemu)
   list(APPEND CMAKE_PREFIX_PATH ${HOST_TOOLS_HOME}/qemu-arc)
+  list(APPEND CMAKE_PREFIX_PATH ${HOST_TOOLS_HOME}/qemu-espressif)
   list(APPEND CMAKE_PREFIX_PATH ${HOST_TOOLS_HOME}/openocd)
 
   set_ifndef(QEMU_BIOS            ${HOST_TOOLS_HOME}/qemu/share)
