@@ -152,6 +152,7 @@ make install
 # Copy required dynamic-link libraries for Windows
 if [ "${BUILD_HOST}" == "windows-x86_64" ]; then
   QEMU_WIN_LIBS=" \
+    /opt/mingw-w64-win32/x86_64-w64-mingw32/lib/libgcc_s_seh-1.dll \
     /opt/mingw-w64-win32/x86_64-w64-mingw32/bin/libgcrypt-20.dll \
     /opt/mingw-w64-win32/x86_64-w64-mingw32/bin/libgpg-error-0.dll \
     /opt/mingw-w64-win32/x86_64-w64-mingw32/bin/libiconv-2.dll \
