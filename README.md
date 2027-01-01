@@ -24,6 +24,9 @@ The following host tools are available as part of the Zephyr SDK:
 - OpenOCD
 - QEMU
 - Xilinx QEMU
+- Espressif QEMU (pinned snapshot of
+  [zephyrproject-rtos/espressif-qemu](https://github.com/zephyrproject-rtos/espressif-qemu);
+  machines include `esp32`, `esp32s3`, `esp32c3`, and `esp32c6`)
 
 ## Releases
 
